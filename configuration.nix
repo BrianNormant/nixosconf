@@ -35,7 +35,7 @@ in
 			./laptop-config/ssh.nix
 			./laptop-config/power.nix
 			./laptop-config/disable_usb_wakeup.nix
-			./server-config/postgres.nix
+			./common-config/localCompletion.nix
 		];
 	};
 	BrianNixDesktop = mkNixos {
@@ -54,6 +54,7 @@ in
 			./server-config/ollama.nix
 			./server-config/nginx.nix
 			./server-config/webserver.nix
+			./common-config/localCompletion.nix
 		];
 	};
 }
