@@ -18,4 +18,22 @@
 	systemd.services.postgresql = {
 		wantedBy = lib.mkForce [];
 	};
+
+	security.polkit = {
+		enable = true;
+		extraConfig = ''
+			polkit.addRule(function(action, subject) {
+					if (action.id == "org.freedesktop.systemd1.manage-units" &&
+							subject.user == "brian" &&
+							action.lookup("unit") == "postgresql.service"
+							&&
+							(action.lookup("verb") == "start" ||
+							 action.lookup("verb") == "stop" ||
+							 action.lookup("verb") == "restart" ||
+							 action.lookup("verb") == "status")) {
+					return polkit.Result.YES;
+					}
+					});
+		'';
+	};
 }
