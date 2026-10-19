@@ -18,6 +18,7 @@ let cm = [
 	# ./common-config/winapps.nix
 	./common-config/recorder.nix
 	./common-config/ollama-token.nix
+	./tokens/openrouter.nix
 
 	./common-config/zsh.nix
 	inputs.nixpkgs-xr.nixosModules.nixpkgs-xr
