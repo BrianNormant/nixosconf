@@ -47,7 +47,7 @@
 					WINE_FULLSCREEN_FSR=1;
 					PROTON_FSR4_RDNA3_UPGRADE=1;
 					PROTON_FSR4_UPGRADE=1;
-					DXIL_SPIRV_CONFIG="wmma_rdna3_workaround";
+					# DXIL_SPIRV_CONFIG="wmma_rdna3_workaround";
 					# FSR4_WATERMARK=1; -- apply per game to check if fsr is running
 					# MANGOHUD=1; -- apply per game for performance overlay
 					PROTON_ENABLE_WAYLAND=1;
@@ -61,6 +61,7 @@
 			dedicatedServer.openFirewall = true;
 			extraCompatPackages = with pkgs; [
 				proton-ge-bin
+				proton-cachyos-bin
 				gamescope
 			];
 		};
