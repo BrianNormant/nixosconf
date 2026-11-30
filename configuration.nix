@@ -55,7 +55,6 @@ in
 			./server-config/ollama.nix
 			./server-config/nginx.nix
 			./server-config/webserver.nix
-			./common-config/localCompletion.nix
 		];
 	};
 }

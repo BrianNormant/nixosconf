@@ -2,8 +2,6 @@ ollamaAPIEndpoint:
 { config, ...}: {
 	age.secrets.open-webui = {
 		file = ../secrets/open-webui.age;
-		owner = "open-webui";
-		group = "open-webui";
 	};
 	services.open-webui = {
 		enable = true;
