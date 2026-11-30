@@ -3,17 +3,13 @@ let inherit (config.users.users.${main-user}) home;
 in {
 	#================================[ Kernel ]===================================
 	boot = {
-		kernelPackages = pkgs.linuxPackages_7_2;
-		# kernelPatches = [
-		# 	{
-		# 		name = "beyondKernelp2";
-		# 		patch = ./0002-drm-amd-use-fixed-dsc-bits-per-pixel-from-edid.patch;
-		# 	}
-		# 	{
-		# 		name = "fix-dsc-artefacts";
-		# 		patch = ./0003-drm-amd-bsb-dsc-fix.patch;
-		# 	}
-		# ];
+		kernelPackages = pkgs.linuxPackages_7_3;
+		kernelPatches = [
+			{
+				name = "beyond_patch";
+				patch = ./bigscreen-beyond-kernel.patch;
+			}
+		];
 	};
 	
 	#================================[ GPUoc ]===================================
