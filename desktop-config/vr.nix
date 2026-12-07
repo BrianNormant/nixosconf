@@ -40,10 +40,12 @@ SUBSYSTEM=="hidraw", ATTRS{idVendor}=="35bd", ATTRS{idProduct}=="0101", MODE="06
 			XRT_COMPOSITOR_DESIRED_MODE = "0"; # 0 for 2560*2560 | 1 for 1920 * 1920
 			# XRT_COMPOSITOR_SCALE_PERCENTAGE = "100"; Leave as default
 			XRT_COMPOSITOR_COMPUTE = "1";
+			XRT_CURATED_GUI = "1";
+			XRT_DEBUG_GUI = "1";
 
 			# Exit on idle
-			IPC_EXIT_WHEN_IDLE = "1";
-			IPC_EXIT_WHEN_IDLE_DELAY_MS = "5000";
+			# IPC_EXIT_WHEN_IDLE = "1";
+			# IPC_EXIT_WHEN_IDLE_DELAY_MS = "5000";
 		};
 	};
 	
@@ -67,19 +69,11 @@ SUBSYSTEM=="hidraw", ATTRS{idVendor}=="35bd", ATTRS{idProduct}=="0101", MODE="06
 				};
 			};
 			"${home}/.config/openxr/1/active_runtime-monado.json" = {
-			f = {
+				L = {
 					group = "users";
 					user = main-user;
 					mode = "0444";
-					argument = ''
-{
-	"file_format_version": "1.0.0",
-		"runtime": {
-			"name": "Monado",
-			"library_path": "${pkgs.monado}/lib/libopenxr_monado.so"
-		}
-}
-					'';
+					argument = "${pkgs.monado}/share/openxr/1/openxr_monado.json";
 				};
 			};
 			"${home}/.config/openxr/1/active_runtime-steam.json" = {
@@ -106,7 +100,7 @@ SUBSYSTEM=="hidraw", ATTRS{idVendor}=="35bd", ATTRS{idProduct}=="0101", MODE="06
 		"${home}/GamesSSD/SteamLibrary/steamapps/common/Bigscreen Beyond Driver"
 	],
 	"jsonid" : "vrpathreg",
-	"log" : 
+	"log" :
 	[
 		"${home}/.local/share/Steam/logs"
 	],
@@ -121,11 +115,4 @@ SUBSYSTEM=="hidraw", ATTRS{idVendor}=="35bd", ATTRS{idProduct}=="0101", MODE="06
 				};
 		};
 	};
-
-	environment.variables = {
-		# necessary for wayvr-dashboard to find the monado runtime
-		# might help some other vr games?
-		XR_RUNTIME_JSON = "${pkgs.monado}/share/openxr/1/openxr_monado.json";
-	};
-
 }
