@@ -18,6 +18,7 @@ let cm = [
 	# ./common-config/winapps.nix
 	./common-config/recorder.nix
 	./common-config/ollama-token.nix
+	./common-config/hermes-webapp-auth.nix
 	./tokens/openrouter.nix
 
 	./common-config/zsh.nix

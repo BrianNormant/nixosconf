@@ -6,6 +6,7 @@ in
 	"desecio.age".publicKeys = [ desktop ];
 	"open-webui.age".publicKeys = [ desktop ];
 	"ollama-nginx-token.age".publicKeys = [ laptop desktop ];
+	"hermes-webapp-auth.age".publicKeys = [ laptop desktop ];
 	"ollama-basic-auth.age".publicKeys = [ laptop desktop ];
 	"openrouter-token.age".publicKeys = [ laptop desktop ];
 }
