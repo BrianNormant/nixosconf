@@ -1,4 +1,37 @@
 {pkgs, config, ...}:
+let
+	# The deSEC PATCH for one A rrset; the script runs it once per subdomain.
+	rrsetPatch = subdomain: ''
+sleep 1
+
+RESPONSE=$(curl -s -w "\n%{http_code}" -X PATCH \
+  "https://desec.io/api/v1/domains/''\${DOMAIN}/rrsets/${subdomain}/A/" \
+  -H "Authorization: Token ''\${DESEC_TOKEN}" \
+  -H "Content-Type: application/json" \
+  -d @- <<EOF
+{
+  "subname": "${subdomain}",
+  "type": "A",
+  "ttl": 3600,
+  "records": ["''\${IP}"]
+}
+EOF
+)
+
+HTTP_STATUS=$(echo "$RESPONSE" | tail -n1)
+BODY=$(echo "$RESPONSE" | sed '$d')
+
+if [[ "$HTTP_STATUS" -eq 200 ]]; then
+  echo "Successfully updated $DOMAIN ${subdomain} A to $IP"
+else
+  echo "Error updating record (HTTP $HTTP_STATUS):" >&2
+  echo "$BODY" | jq . 2>/dev/null || echo "$BODY"
+  exit 1
+fi
+'';
+
+	subdomains = [ "ollama" "chatbot" "hermes" ];
+in
 {
 	# This module is for maintaining the correct ip on the dns
 	age.secrets.desectoken = {
@@ -55,89 +88,7 @@ else
   exit 1
 fi
 
-sleep 1
-
-RESPONSE=$(curl -s -w "\n%{http_code}" -X PATCH \
-  "https://desec.io/api/v1/domains/''\${DOMAIN}/rrsets/ollama/A/" \
-  -H "Authorization: Token ''\${DESEC_TOKEN}" \
-  -H "Content-Type: application/json" \
-  -d @- <<EOF
-{
-  "subname": "ollama",
-  "type": "A",
-  "ttl": 3600,
-  "records": ["''\${IP}"]
-}
-EOF
-)
-
-
-HTTP_STATUS=$(echo "$RESPONSE" | tail -n1)
-BODY=$(echo "$RESPONSE" | sed '$d')
-
-if [[ "$HTTP_STATUS" -eq 200 ]]; then
-  echo "Successfully updated $DOMAIN ollama A to $IP"
-else
-  echo "Error updating record (HTTP $HTTP_STATUS):" >&2
-  echo "$BODY" | jq . 2>/dev/null || echo "$BODY"
-  exit 1
-fi
-
-sleep 1
-
-RESPONSE=$(curl -s -w "\n%{http_code}" -X PATCH \
-  "https://desec.io/api/v1/domains/''\${DOMAIN}/rrsets/chatbot/A/" \
-  -H "Authorization: Token ''\${DESEC_TOKEN}" \
-  -H "Content-Type: application/json" \
-  -d @- <<EOF
-{
-  "subname": "chatbot",
-  "type": "A",
-  "ttl": 3600,
-  "records": ["''\${IP}"]
-}
-EOF
-)
-
-
-HTTP_STATUS=$(echo "$RESPONSE" | tail -n1)
-BODY=$(echo "$RESPONSE" | sed '$d')
-
-if [[ "$HTTP_STATUS" -eq 200 ]]; then
-  echo "Successfully updated $DOMAIN chatbot A to $IP"
-else
-  echo "Error updating record (HTTP $HTTP_STATUS):" >&2
-  echo "$BODY" | jq . 2>/dev/null || echo "$BODY"
-  exit 1
-fi
-
-sleep 1
-
-RESPONSE=$(curl -s -w "\n%{http_code}" -X PATCH \
-  "https://desec.io/api/v1/domains/''\${DOMAIN}/rrsets/hermes/A/" \
-  -H "Authorization: Token ''\${DESEC_TOKEN}" \
-  -H "Content-Type: application/json" \
-  -d @- <<EOF
-{
-  "subname": "hermes",
-  "type": "A",
-  "ttl": 3600,
-  "records": ["''\${IP}"]
-}
-EOF
-)
-
-
-HTTP_STATUS=$(echo "$RESPONSE" | tail -n1)
-BODY=$(echo "$RESPONSE" | sed '$d')
-
-if [[ "$HTTP_STATUS" -eq 200 ]]; then
-  echo "Successfully updated $DOMAIN hermes A to $IP"
-else
-  echo "Error updating record (HTTP $HTTP_STATUS):" >&2
-  echo "$BODY" | jq . 2>/dev/null || echo "$BODY"
-  exit 1
-fi
+${pkgs.lib.concatMapStringsSep "\n" rrsetPatch subdomains}
 				''
 			}";
 		};
