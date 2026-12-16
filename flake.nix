@@ -6,6 +6,7 @@
 		winapps.url = "github:winapps-org/winapps";
 		agenix.url = "github:ryantm/agenix";
 		nix-minecraft.url = "github:Infinidoge/nix-minecraft";
+		hermes-agent.url = "github:NousResearch/hermes-agent";
 	};
 
 	outputs = inputs@{nixpkgs, ... }: {
