@@ -110,6 +110,34 @@ else
   echo "$BODY" | jq . 2>/dev/null || echo "$BODY"
   exit 1
 fi
+
+sleep 1
+
+RESPONSE=$(curl -s -w "\n%{http_code}" -X PATCH \
+  "https://desec.io/api/v1/domains/''\${DOMAIN}/rrsets/hermes/A/" \
+  -H "Authorization: Token ''\${DESEC_TOKEN}" \
+  -H "Content-Type: application/json" \
+  -d @- <<EOF
+{
+  "subname": "hermes",
+  "type": "A",
+  "ttl": 3600,
+  "records": ["''\${IP}"]
+}
+EOF
+)
+
+
+HTTP_STATUS=$(echo "$RESPONSE" | tail -n1)
+BODY=$(echo "$RESPONSE" | sed '$d')
+
+if [[ "$HTTP_STATUS" -eq 200 ]]; then
+  echo "Successfully updated $DOMAIN hermes A to $IP"
+else
+  echo "Error updating record (HTTP $HTTP_STATUS):" >&2
+  echo "$BODY" | jq . 2>/dev/null || echo "$BODY"
+  exit 1
+fi
 				''
 			}";
 		};
