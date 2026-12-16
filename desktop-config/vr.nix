@@ -68,7 +68,7 @@ SUBSYSTEM=="hidraw", ATTRS{idVendor}=="35bd", ATTRS{idProduct}=="0101", MODE="06
 					group = "users";
 					user = main-user;
 					mode = "0444";
-					argument = "${pkgs.vapor}/lib/vapor";
+					argument = "${pkgs.vapor}/lib/VapoR";
 				};
 			};
 			"${home}/Xrizer" = {
