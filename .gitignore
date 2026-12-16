@@ -1,3 +1,5 @@
 Session.vim
 tmp.lua
 result
+/result
+/wt-h-*
