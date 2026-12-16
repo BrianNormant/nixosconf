@@ -4,4 +4,9 @@
 		owner = "brian";
 		group = "users";
 	};
+	age.secrets."hermes-env" = {
+		file = ../secrets/hermes-env.age;
+		owner = "brian";
+		group = "users";
+	};
 }

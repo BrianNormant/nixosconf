@@ -11,20 +11,20 @@
 		recommendedTlsSettings = true;
 
 		virtualHosts = {
-			"hermes.ggkbrian.com" = {
-				locations."/" = {
-					proxyPass = "http://127.0.0.1:9120";
-					proxyWebsockets = true;
-					extraConfig = ''
-						client_max_body_size 0;
-						proxy_buffering off;
-						proxy_read_timeout 1h;
-						proxy_send_timeout 1h;
-					'';
-				};
-				forceSSL = true;
-				enableACME = true;
-			};
+			# "hermes.ggkbrian.com" = {
+			# 	locations."/" = {
+			# 		proxyPass = "http://127.0.0.1:9120";
+			# 		proxyWebsockets = true;
+			# 		extraConfig = ''
+			# 			client_max_body_size 0;
+			# 			proxy_buffering off;
+			# 			proxy_read_timeout 1h;
+			# 			proxy_send_timeout 1h;
+			# 		'';
+			# 	};
+			# 	forceSSL = true;
+			# 	enableACME = true;
+			# };
 
 			"chatbot.ggkbrian.com" = {
 				locations."/" = {

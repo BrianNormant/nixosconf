@@ -56,8 +56,6 @@ in
 			./server-config/ollama.nix
 			./server-config/nginx.nix
 			./server-config/webserver.nix
-			inputs.hermes-agent.nixosModules.default
-			./server-config/hermes-agent.nix
 		];
 	};
 }

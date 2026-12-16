@@ -9,4 +9,5 @@ in
 	"hermes-webapp-auth.age".publicKeys = [ laptop desktop ];
 	"ollama-basic-auth.age".publicKeys = [ laptop desktop ];
 	"openrouter-token.age".publicKeys = [ laptop desktop ];
+	"hermes-env.age".publicKeys = [ laptop desktop ];
 }
