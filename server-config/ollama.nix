@@ -17,9 +17,12 @@ in {
 				"Qwen3.8" = onGpu // {
 					hf-repo = "unsloth/Qwen3.8-27B-GGUF";
 					hf-file = "Qwen3.8-27B-UD-Q4_K_M.gguf";
-					cache-type-k = "q8_0";
-					cache-type-v = "q8_0";
-					ctx-size = 32768;
+					# Hermes refuses any model under a 64k window, and 64k of q8_0 KV does not
+					# fit beside the weights on 24 GiB: q4_0 KV is the only way to serve it.
+					ctx-size = 65536;
+					flash-attn = "on";
+					cache-type-k = "q4_0";
+					cache-type-v = "q4_0";
 				};
 				"QwenUncensored" = onGpu // {
 					hf-repo = "JonathanColetti/Qwen3.8-27B-Uncensored-GGUF";
