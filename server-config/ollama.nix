@@ -38,6 +38,13 @@ in {
 					load-mode = "mmap";
 					lazy-mode = "on";
 					override-tensor = "per_layer_token_embd=CPU";
+					# The MTP head is built into every unsloth quant, so no extra
+					# download: it loads only for drafting (0.5-1.7 GiB by quant
+					# against the ~2.4 GiB free at 81920 ctx). Depth 2 is the Qwen4
+					# starting point; if the head does not fit, drop ctx before
+					# reaching for a smaller quant.
+					spec-type = "draft-mtp";
+					spec-draft-n-max = 2;
 				};
 				"QwenUncensored" = onGpu // {
 					hf-repo = "JonathanColetti/Qwen3.8-27B-Uncensored-GGUF";
