@@ -6,14 +6,14 @@
 		settings = {
 			host = "127.0.0.1";
 			port = 11434;
-			parallel = 2;
+			parallel = 1;
 			models-preset = (pkgs.formats.ini { }).generate "models-preset.ini" {
 				"Qwen3.8" = {
 					hf-repo = "unsloth/Qwen3.8-27B-GGUF";
 					hf-file = "Qwen3.8-27B-UD-Q4_K_M.gguf";
 					cache-type-k = "q8_0";
 					cache-type-v = "q8_0";
-					ctx-size = 131072;
+					ctx-size = 16384;
 				};
 				"QwenUncensored" = {
 					hf-repo = "JonathanColetti/Qwen3.8-27B-Uncensored-GGUF";
