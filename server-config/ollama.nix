@@ -32,6 +32,8 @@ in {
 					cache-type-v = "q8_0";
 				};
 				"SweepEdit" = onGpu // {
+					# iGPU (Ryzen 7900X3D, RADV RAPHAEL): keeps the 7900 XTX free for the 27B models.
+					device = "Vulkan1";
 					hf-repo = "sweepai/sweep-next-edit-1.5B";
 					hf-file = "sweep-next-edit-1.5b.q8_0.v2.gguf";
 				};
