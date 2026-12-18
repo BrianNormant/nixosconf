@@ -19,7 +19,7 @@ in {
 					hf-file = "Qwen3.8-27B-UD-Q4_K_M.gguf";
 					cache-type-k = "q8_0";
 					cache-type-v = "q8_0";
-					ctx-size = 16384;
+					ctx-size = 32768;
 				};
 				"QwenUncensored" = onGpu // {
 					hf-repo = "JonathanColetti/Qwen3.8-27B-Uncensored-GGUF";
