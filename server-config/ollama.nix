@@ -1,5 +1,11 @@
 {pkgs, main-user, ...}:
-{
+let
+	# Never let llama.cpp shrink itself to fit; an offload that does not fit must fail.
+	onGpu = {
+		n-gpu-layers = 99;
+		fit = "off";
+	};
+in {
 	services.llama-cpp = {
 		enable = true;
 		package = pkgs.llama-cpp-vulkan;
@@ -8,14 +14,14 @@
 			port = 11434;
 			parallel = 1;
 			models-preset = (pkgs.formats.ini { }).generate "models-preset.ini" {
-				"Qwen3.8" = {
+				"Qwen3.8" = onGpu // {
 					hf-repo = "unsloth/Qwen3.8-27B-GGUF";
 					hf-file = "Qwen3.8-27B-UD-Q4_K_M.gguf";
 					cache-type-k = "q8_0";
 					cache-type-v = "q8_0";
 					ctx-size = 16384;
 				};
-				"QwenUncensored" = {
+				"QwenUncensored" = onGpu // {
 					hf-repo = "JonathanColetti/Qwen3.8-27B-Uncensored-GGUF";
 					hf-file = "Qwen3.8-27B-Uncensored-noMTP-Q4_K_M.gguf";
 					temp = "0.8";
@@ -25,7 +31,7 @@
 					cache-type-k = "q8_0";
 					cache-type-v = "q8_0";
 				};
-				"SweepEdit" = {
+				"SweepEdit" = onGpu // {
 					hf-repo = "sweepai/sweep-next-edit-1.5B";
 					hf-file = "sweep-next-edit-1.5b.q8_0.v2.gguf";
 				};
