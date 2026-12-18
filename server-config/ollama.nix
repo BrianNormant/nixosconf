@@ -24,6 +24,21 @@ in {
 					cache-type-k = "q4_0";
 					cache-type-v = "q4_0";
 				};
+				"Qwen4" = onGpu // {
+					hf-repo = "unsloth/Qwen4-35B-A3B-GGUF";
+					hf-file = "UD-IQ4_XS/Qwen4-35B-A3B-UD-IQ4_XS-00001-of-00002.gguf";
+					# UD-IQ4_XS is 19.1 GiB of weights, the highest Qwen4 tier that fits
+					# beside 81920 of context on 24 GiB (Q4_K_M is 22.0 and does not). The
+					# 11.5 GiB PLE engram in shard 2 is a sparse lookup: it stays on the
+					# NVMe and is faulted in per token instead of being resident.
+					ctx-size = 81920;
+					flash-attn = "on";
+					cache-type-k = "q4_0";
+					cache-type-v = "q4_0";
+					load-mode = "mmap";
+					lazy-mode = "on";
+					override-tensor = "per_layer_token_embd=CPU";
+				};
 				"QwenUncensored" = onGpu // {
 					hf-repo = "JonathanColetti/Qwen3.8-27B-Uncensored-GGUF";
 					hf-file = "Qwen3.8-27B-Uncensored-noMTP-Q4_K_M.gguf";
