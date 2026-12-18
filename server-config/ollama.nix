@@ -19,7 +19,7 @@ in {
 					hf-file = "Qwen3.8-27B-UD-Q4_K_M.gguf";
 					# Hermes refuses any model under a 64k window, and 64k of q8_0 KV does not
 					# fit beside the weights on 24 GiB: q4_0 KV is the only way to serve it.
-					ctx-size = 65536;
+					ctx-size = 81920;
 					flash-attn = "on";
 					cache-type-k = "q4_0";
 					cache-type-v = "q4_0";
