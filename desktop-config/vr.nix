@@ -2,23 +2,47 @@
 let
 	inherit (config.users.users.${main-user}) home;
 
+	# amdgpu power profile knob, by profile name. card1 is the RX 7900 XTX but
+	# DRM card numbering is not stable across boots, so match the PCI ID; the
+	# iGPU exposes no pp_power_profile_mode anyway. The active profile is
+	# marked with a '*' glued to its name (COMPUTE*), hence the stripping.
+	gpuPowerProfile = pkgs.writeShellScript "gpu-power-profile" ''
+		found=0
+		for sys in /sys/class/drm/card*/device; do
+			grep -q "PCI_ID=1002:744C" "$sys/uevent" 2>/dev/null || continue
+			found=1
+			mode="$sys/pp_power_profile_mode"
+			index=$(awk -v p="$1" '{ n = $2; sub(/[ *:]+$/, "", n); if (n == p) { print $1; exit } }' "$mode" 2>/dev/null)
+			[ -n "$index" ] || { echo "gpu-power-profile: no '$1' profile on $sys" >&2; exit 1; }
+			echo "$index" > "$mode"
+		done
+		[ "$found" = 1 ] || { echo "gpu-power-profile: no RX 7900 XTX (1002:744C) found" >&2; exit 1; }
+	'';
+
 	# monado.service is socket-activated and exits once no XR client has talked
 	# to it for IPC_EXIT_WHEN_IDLE_DELAY_MS, so its lifetime is exactly one VR
 	# session. llama-cpp lives in the system manager; the polkit rule below is
-	# what lets this user-session script stop and start it.
+	# what lets this user-session script stop and start it, and the sudoers
+	# rule lets it write the GPU power profile.
 	llamaCppVrGuard = pkgs.writeShellScript "llama-cpp-vr-guard" ''
 		state="$XDG_RUNTIME_DIR/llama-cpp-vr.paused"
 		case "$1" in
 			session-start)
+				sudo -n ${gpuPowerProfile} VR
 				# A deliberately stopped llama-cpp stays stopped.
-				systemctl is-active --quiet llama-cpp.service || exit 0
-				touch "$state"
-				exec systemctl stop llama-cpp.service
+				if systemctl is-active --quiet llama-cpp.service; then
+					touch "$state"
+					systemctl stop llama-cpp.service
+				fi
 				;;
 			session-end)
-				[ -e "$state" ] || exit 0
-				rm "$state"
-				exec systemctl start llama-cpp.service
+				if [ -e "$state" ]; then
+					rm "$state"
+					systemctl start llama-cpp.service
+				else
+					# Nothing came back up; restore the compute baseline.
+					sudo -n ${gpuPowerProfile} COMPUTE
+				fi
 				;;
 		esac
 	'';
@@ -93,6 +117,26 @@ SUBSYSTEM=="hidraw", ATTRS{idVendor}=="35bd", ATTRS{idProduct}=="0101", MODE="06
 			}
 		});
 	'';
+
+	# The guard runs unprivileged in the user session but the profile knob is
+	# root-only. The script only ever writes an index read back from the
+	# driver's own pp_power_profile_mode table.
+	security.sudo.extraRules = [
+		{
+			users = [ main-user ];
+			commands = [
+				{
+					command = "${gpuPowerProfile}";
+					options = [ "NOPASSWD" ];
+				}
+			];
+		}
+	];
+
+	# COMPUTE is the baseline profile; monado switches to VR for the session
+	# and this puts it back on every start, boot included. The '-' keeps a
+	# profile failure from blocking the server.
+	systemd.services.llama-cpp.serviceConfig.ExecStartPre = "-${gpuPowerProfile} COMPUTE";
 
 	#===========================[ OpenComposite && XRizer ]==============================
 	systemd.tmpfiles.settings = {
