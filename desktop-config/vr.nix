@@ -6,13 +6,15 @@ let
 	# DRM card numbering is not stable across boots, so match the PCI ID; the
 	# iGPU exposes no pp_power_profile_mode anyway. The active profile is
 	# marked with a '*' glued to its name (COMPUTE*), hence the stripping.
+	# Tools are pinned by store path: the callers' PATH is a systemd unit
+	# environment, not a login shell.
 	gpuPowerProfile = pkgs.writeShellScript "gpu-power-profile" ''
 		found=0
 		for sys in /sys/class/drm/card*/device; do
-			grep -q "PCI_ID=1002:744C" "$sys/uevent" 2>/dev/null || continue
+			${pkgs.gnugrep}/bin/grep -q "PCI_ID=1002:744C" "$sys/uevent" 2>/dev/null || continue
 			found=1
 			mode="$sys/pp_power_profile_mode"
-			index=$(/run/current-system/sw/bin/awk -v p="$1" '{ n = $2; sub(/[ *:]+$/, "", n); if (n == p) { print $1; exit } }' "$mode" 2>/dev/null)
+			index=$(${pkgs.gawk}/bin/awk -v p="$1" '{ n = $2; sub(/[ *:]+$/, "", n); if (n == p) { print $1; exit } }' "$mode" 2>/dev/null)
 			[ -n "$index" ] || { echo "gpu-power-profile: no '$1' profile on $sys" >&2; exit 1; }
 			echo "$index" > "$mode"
 		done
@@ -133,10 +135,19 @@ SUBSYSTEM=="hidraw", ATTRS{idVendor}=="35bd", ATTRS{idProduct}=="0101", MODE="06
 		}
 	];
 
-	# COMPUTE is the baseline profile; monado switches to VR for the session
-	# and this puts it back on every start, boot included. The '-' keeps a
-	# profile failure from blocking the server.
-	systemd.services.llama-cpp.serviceConfig.ExecStartPre = "-${gpuPowerProfile} COMPUTE";
+	# llama-cpp runs as a DynamicUser with PrivateUsers and
+	# ProtectKernelTunables, so a hook inside that unit cannot write /sys at
+	# all. A root oneshot runs ahead of it instead, on every start including
+	# boot, and restores the COMPUTE baseline the session switched away from.
+	systemd.services.llama-cpp.wants = [ "gpu-power-profile-compute.service" ];
+	systemd.services.gpu-power-profile-compute = {
+		description = "Switch the GPU to the COMPUTE power profile";
+		before = [ "llama-cpp.service" ];
+		serviceConfig = {
+			Type = "oneshot";
+			ExecStart = "${gpuPowerProfile} COMPUTE";
+		};
+	};
 
 	#===========================[ OpenComposite && XRizer ]==============================
 	systemd.tmpfiles.settings = {
