@@ -1,5 +1,27 @@
 {pkgs, config, main-user, lib, ...}:
-let inherit (config.users.users.${main-user}) home;
+let
+	inherit (config.users.users.${main-user}) home;
+
+	# monado.service is socket-activated and exits once no XR client has talked
+	# to it for IPC_EXIT_WHEN_IDLE_DELAY_MS, so its lifetime is exactly one VR
+	# session. llama-cpp lives in the system manager; the polkit rule below is
+	# what lets this user-session script stop and start it.
+	llamaCppVrGuard = pkgs.writeShellScript "llama-cpp-vr-guard" ''
+		state="$XDG_RUNTIME_DIR/llama-cpp-vr.paused"
+		case "$1" in
+			session-start)
+				# A deliberately stopped llama-cpp stays stopped.
+				systemctl is-active --quiet llama-cpp.service || exit 0
+				touch "$state"
+				exec systemctl stop llama-cpp.service
+				;;
+			session-end)
+				[ -e "$state" ] || exit 0
+				rm "$state"
+				exec systemctl start llama-cpp.service
+				;;
+		esac
+	'';
 in {
 	#================================[ Kernel ]===================================
 	boot = {
@@ -36,6 +58,12 @@ SUBSYSTEM=="hidraw", ATTRS{idVendor}=="35bd", ATTRS{idProduct}=="0101", MODE="06
 
 	systemd.user.services.monado = {
 		wantedBy = lib.mkForce [];
+		serviceConfig = {
+			# Free the GPU before the compositor claims it, and hand it back when
+			# the session ends. The '-' keeps a guard failure from blocking monado.
+			ExecStartPre = "-${llamaCppVrGuard} session-start";
+			ExecStopPost = "-${llamaCppVrGuard} session-end";
+		};
 		environment = {
 			STEAMVR_LH_ENABLE = "1";
 			# XRT_COMPOSITOR_SCALE_PERCENTAGE = "100"; Leave as default
@@ -51,7 +79,21 @@ SUBSYSTEM=="hidraw", ATTRS{idVendor}=="35bd", ATTRS{idProduct}=="0101", MODE="06
 			IPC_EXIT_WHEN_IDLE_DELAY_MS = "10000";
 		};
 	};
-	
+
+	# The VR guard runs in the user session and needs to start and stop the
+	# system llama-cpp unit.
+	security.polkit.extraConfig = ''
+		polkit.addRule(function(action, subject) {
+			if (action.id == "org.freedesktop.systemd1.manage-units" &&
+					subject.user == "${main-user}" &&
+					action.lookup("unit") == "llama-cpp.service" &&
+					(action.lookup("verb") == "start" ||
+					 action.lookup("verb") == "stop")) {
+				return polkit.Result.YES;
+			}
+		});
+	'';
+
 	#===========================[ OpenComposite && XRizer ]==============================
 	systemd.tmpfiles.settings = {
 		"11-vr" = {
