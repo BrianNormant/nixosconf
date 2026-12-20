@@ -12,7 +12,7 @@ let
 			grep -q "PCI_ID=1002:744C" "$sys/uevent" 2>/dev/null || continue
 			found=1
 			mode="$sys/pp_power_profile_mode"
-			index=$(awk -v p="$1" '{ n = $2; sub(/[ *:]+$/, "", n); if (n == p) { print $1; exit } }' "$mode" 2>/dev/null)
+			index=$(/run/current-system/sw/bin/awk -v p="$1" '{ n = $2; sub(/[ *:]+$/, "", n); if (n == p) { print $1; exit } }' "$mode" 2>/dev/null)
 			[ -n "$index" ] || { echo "gpu-power-profile: no '$1' profile on $sys" >&2; exit 1; }
 			echo "$index" > "$mode"
 		done
@@ -28,7 +28,6 @@ let
 		state="$XDG_RUNTIME_DIR/llama-cpp-vr.paused"
 		case "$1" in
 			session-start)
-				sudo -n ${gpuPowerProfile} VR
 				# A deliberately stopped llama-cpp stays stopped.
 				if systemctl is-active --quiet llama-cpp.service; then
 					touch "$state"
@@ -39,9 +38,6 @@ let
 				if [ -e "$state" ]; then
 					rm "$state"
 					systemctl start llama-cpp.service
-				else
-					# Nothing came back up; restore the compute baseline.
-					sudo -n ${gpuPowerProfile} COMPUTE
 				fi
 				;;
 		esac
@@ -82,10 +78,14 @@ SUBSYSTEM=="hidraw", ATTRS{idVendor}=="35bd", ATTRS{idProduct}=="0101", MODE="06
 
 	systemd.user.services.monado = {
 		wantedBy = lib.mkForce [];
+		path = [ "/run/current-system/sw" ];
 		serviceConfig = {
 			# Free the GPU before the compositor claims it, and hand it back when
 			# the session ends. The '-' keeps a guard failure from blocking monado.
-			ExecStartPre = "-${llamaCppVrGuard} session-start";
+			ExecStartPre = [
+				"-${llamaCppVrGuard} session-start"
+				"-/run/wrappers/bin/sudo -n ${gpuPowerProfile} VR"
+			];
 			ExecStopPost = "-${llamaCppVrGuard} session-end";
 		};
 		environment = {
