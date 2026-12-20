@@ -19,6 +19,7 @@ let cm = [
 	./common-config/recorder.nix
 	./common-config/ollama-token.nix
 	./common-config/whisper.nix
+	./common-config/openflow.nix
 	./tokens/openrouter.nix
 
 	./common-config/zsh.nix

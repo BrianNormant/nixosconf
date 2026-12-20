@@ -22,6 +22,7 @@
 						})
 						(import ./custom-pkgs/flog-symbols.nix)
 						(import ./custom-pkgs/cedarville-cursive.nix)
+						(import ./custom-pkgs/openflow-udev.nix)
 						inputs.nix-minecraft.overlay
 					];
 				};
