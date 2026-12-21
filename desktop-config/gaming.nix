@@ -64,6 +64,7 @@
 			extraCompatPackages = with pkgs; [
 				proton-ge-bin
 				proton-cachyos-bin
+				proton-renegade-bin
 				gamescope
 			];
 		};

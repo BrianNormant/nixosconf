@@ -23,6 +23,7 @@
 						(import ./custom-pkgs/flog-symbols.nix)
 						(import ./custom-pkgs/cedarville-cursive.nix)
 						(import ./custom-pkgs/openflow-udev.nix)
+						(import ./custom-pkgs/proton-renegade-bin.nix)
 						inputs.nix-minecraft.overlay
 					];
 				};
