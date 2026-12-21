@@ -14,18 +14,17 @@
 			system = "x86_64-linux";
 			overlays = i: {
 				nixpkgs = {
-					overlays = [
-						(final: prev: {
-							inherit (inputs.winapps.packages.${system}) winapps;
-							inherit (inputs.winapps.packages.${system}) winapps-launcher;
-							inherit (inputs.agenix.packages.${system}) agenix;
-						})
-						(import ./custom-pkgs/flog-symbols.nix)
-						(import ./custom-pkgs/cedarville-cursive.nix)
-						(import ./custom-pkgs/openflow-udev.nix)
-						(import ./custom-pkgs/proton-renegade-bin.nix)
-						inputs.nix-minecraft.overlay
-					];
+					overlays =
+						# every overlay in custom-pkgs/, each file being a `final: prev:` attrset
+						map (f: import f) (nixpkgs.lib.filter (nixpkgs.lib.hasSuffix ".nix") (nixpkgs.lib.filesystem.listFilesRecursive ./custom-pkgs))
+						++ [
+							(final: prev: {
+								inherit (inputs.winapps.packages.${system}) winapps;
+								inherit (inputs.winapps.packages.${system}) winapps-launcher;
+								inherit (inputs.agenix.packages.${system}) agenix;
+							})
+							inputs.nix-minecraft.overlay
+						];
 				};
 			};
 			mkNixos = {user, hostname, modules}: nixpkgs.lib.nixosSystem {
