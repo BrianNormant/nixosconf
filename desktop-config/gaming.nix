@@ -44,6 +44,7 @@
 				];
 				extraEnv = {
 					PRESSURE_VESSEL_FILESYSTEMS_RW = "/run/user/1000/monado_comp_ipc"; # For VR with monado
+					PRESSURE_VESSEL_IMPORT_OPENXR_1_RUNTIMES = 1;
 					WINE_FULLSCREEN_FSR=1;
 					PROTON_FSR4_RDNA3_UPGRADE=1;
 					PROTON_FSR4_UPGRADE=1;
