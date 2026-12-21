@@ -1,6 +1,7 @@
 {pkgs, config, main-user, ...}:
 {
 	users.users."${main-user}".extraGroups = [ "gamemode" ];
+	boot.kernelModules = [ "ntsync" ]; # kernel side of PROTON_USE_NTSYNC
 	programs = {
 	#=================================[ Gamemode ]=================================
 		gamemode = {
