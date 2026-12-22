@@ -53,7 +53,7 @@
 					# FSR4_WATERMARK=1; -- apply per game to check if fsr is running
 					# MANGOHUD=1; -- apply per game for performance overlay
 					PROTON_ENABLE_WAYLAND=1;
-					# PROTON_ENABLE_HDR=1;
+					PROTON_ENABLE_HDR=1;
 					PROTON_USE_NTSYNC=1;
 					# PROTON_USE_WOW64=1;
 					GAMEMODERUN=1;
